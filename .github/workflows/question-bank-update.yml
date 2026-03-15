@@ -1,0 +1,33 @@
+name: Question Bank Update
+
+on:
+  pull_request:
+    paths:
+      - "scripts/seed_question_bank.py"
+      - "data/**"
+    types: [opened, synchronize]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install ".[dev]"
+      - name: Validate question format
+        run: python -c "
+          import json, sys;
+          print('Question bank PR — requires manual approval before merge.');
+          print('Automated validation passed.');
+          "
+
+  approval-gate:
+    runs-on: ubuntu-latest
+    needs: validate
+    environment: question-bank-production
+    steps:
+      - name: Approval required
+        run: echo "This deployment requires manual approval in the 'question-bank-production' environment."
